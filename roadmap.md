@@ -11,3 +11,8 @@
 - [x] Remove team, executive and Cloud setup controls from the everyday screens, preserving saved data.
 - [x] Keep projects, boards and personal task planning accessible on desktop and 390px.
 - [x] Verify navigation, task persistence and preview diagnostics.
+
+# Personal workflow maps
+- [ ] Make visual planning the default and simplify navigation and board creation.
+- [ ] Add directed connections and hierarchical and sequential arrangement on the existing canvas.
+- [ ] Verify arrangement, undo, persistence and mobile controls.

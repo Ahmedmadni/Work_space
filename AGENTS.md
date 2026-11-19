@@ -14,4 +14,4 @@
 - Notes-to-tasks uses an authenticated server function with the existing project-edit RPC and shared draft validation; AI credentials remain server-only and suggestions require review before saving.
 - Personal planning edits existing canvas task nodes through BoardCanvas's commit/autosave path; calendar-day overdue rules live in a client-safe helper. Why: preserve canvas undo, local persistence and permissions without a separate task store.
 
-- Personal-only screens expose projects, boards and the existing canvas task editor; enterprise panels are not mounted and legacy URLs stay compatible. Why: simplify navigation without deleting stored data or bypassing project access.
+- Personal planning screens open the workflow canvas directly; Dagre arranges existing nodes and directed links through the canvas undo/autosave path without rewriting plan content. Why: keep the editor focused while preserving saved boards, legacy URLs and project access.
