@@ -1345,6 +1345,14 @@ export function BoardCanvas({
           <Button type="button" size="sm" variant="outline" disabled={snapshot.nodes.filter(isSemanticNode).length < 2} onClick={() => applyWorkflowLayout("sequence")}>
             <Route aria-hidden="true" /> ترتيب تسلسلي
           </Button>
+          <div className="ms-auto flex gap-1 md:hidden" role="group" aria-label="تاريخ التعديلات">
+            <Button type="button" size="icon" variant="ghost" aria-label="تراجع" title="تراجع" disabled={!past.current.length} onClick={undo}>
+              <Undo2 aria-hidden="true" />
+            </Button>
+            <Button type="button" size="icon" variant="ghost" aria-label="إعادة" title="إعادة" disabled={!future.current.length} onClick={redo}>
+              <Redo2 aria-hidden="true" />
+            </Button>
+          </div>
         </div>
       )}
 
