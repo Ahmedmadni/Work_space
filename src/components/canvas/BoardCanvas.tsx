@@ -29,6 +29,7 @@ import {
   Image as ImageIcon,
   Plus,
   Redo2,
+  Route,
   Search,
   Scissors,
   StickyNote,
@@ -61,6 +62,7 @@ import {
 } from "@/services/canvas-collaboration.service";
 import { getCanvasAsset, saveCanvasImage } from "@/services/canvas-assets.service";
 import { cn } from "@/lib/utils";
+import { arrangeWorkflow, frameWorkflow, type WorkflowLayout } from "@/lib/workflow-layout";
 import type {
   BoardCanvasSnapshot,
   CanvasColor,
@@ -299,7 +301,7 @@ export function BoardCanvas({
   );
 
   const [snapshot, setSnapshot] = useState<BoardCanvasSnapshot | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>(initialFocusNodeId ? "canvas" : "tasks");
+  const [viewMode, setViewMode] = useState<ViewMode>("canvas");
   const [focusNodeId, setFocusNodeId] = useState<string | null>(null);
   const [tool, setTool] = useState<Tool>("select");
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
@@ -1010,6 +1012,32 @@ export function BoardCanvas({
     });
   }, [snapshot]);
 
+  const applyWorkflowLayout = useCallback(
+    (mode: WorkflowLayout) => {
+      if (readOnly || !snapshot || !canvasRef.current || drag.current || drawing.current) return;
+      const semanticNodes = snapshot.nodes.filter(isSemanticNode);
+      if (semanticNodes.length < 2) return;
+      const positions = new Map(
+        arrangeWorkflow(semanticNodes, snapshot.edges, mode).map((node) => [node.id, node]),
+      );
+      const updatedAt = new Date().toISOString();
+      const nodes = snapshot.nodes.map((node) => {
+        const position = positions.get(node.id);
+        if (!position || (position.x === node.x && position.y === node.y)) return node;
+        return { ...node, x: position.x, y: position.y, updated_at: updatedAt };
+      });
+      const { width, height } = canvasRef.current.getBoundingClientRect();
+      const viewport = frameWorkflow(nodes, snapshot.strokes.flatMap((stroke) => stroke.points), width, height);
+      if (nodes.every((node, index) => node === snapshot.nodes[index])) {
+        // Framing an already arranged map should not create another history entry.
+        setSnapshot({ ...snapshot, viewport });
+        return;
+      }
+      commit({ ...snapshot, nodes, viewport });
+    },
+    [commit, readOnly, snapshot],
+  );
+
   const handleNodeSelect = useCallback(
     (nodeId: string, additive: boolean) => {
       if (!snapshot) return;
@@ -1308,6 +1336,17 @@ export function BoardCanvas({
           setTagFilter("all");
         }}
       />}
+
+      {viewMode === "canvas" && !readOnly && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-2" role="group" aria-label="ترتيب الخطة">
+          <Button type="button" size="sm" variant="outline" disabled={snapshot.nodes.filter(isSemanticNode).length < 2} onClick={() => applyWorkflowLayout("hierarchy")}>
+            <ListTree aria-hidden="true" /> ترتيب هرمي
+          </Button>
+          <Button type="button" size="sm" variant="outline" disabled={snapshot.nodes.filter(isSemanticNode).length < 2} onClick={() => applyWorkflowLayout("sequence")}>
+            <Route aria-hidden="true" /> ترتيب تسلسلي
+          </Button>
+        </div>
+      )}
 
       {viewMode === "canvas" && !readOnly && (
       <CanvasToolbar
