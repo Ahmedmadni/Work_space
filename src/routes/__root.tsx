@@ -110,7 +110,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ProjectFlow — تخطيط المشاريع" },
+      { title: "ProjectFlow — تخطيط الخطط والاستراتيجيات" },
+      { name: "description", content: "اربط الأحداث والخطوات في خطط هرمية أو تسلسلية واضحة." },
+      { property: "og:title", content: "ProjectFlow — تخطيط الخطط والاستراتيجيات" },
+      { property: "og:description", content: "اربط الأحداث والخطوات في خطط هرمية أو تسلسلية واضحة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

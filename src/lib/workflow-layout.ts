@@ -42,9 +42,9 @@ export function frameWorkflow(nodes: LayoutNode[], points: { x: number; y: numbe
   let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
   for (const item of [...nodes, ...points]) {
     left = Math.min(left, item.x);
-    right = Math.max(right, item.x + ("width" in item ? item.width : 0));
+    right = Math.max(right, item.x + ("width" in item && typeof item.width === "number" ? item.width : 0));
     top = Math.min(top, item.y);
-    bottom = Math.max(bottom, item.y + ("height" in item ? item.height : 0));
+    bottom = Math.max(bottom, item.y + ("height" in item && typeof item.height === "number" ? item.height : 0));
   }
   const zoom = Math.max(0.06, Math.min(1, (width - 48) / Math.max(1, right - left), (height - 72) / Math.max(1, bottom - top)));
   return { zoom, x: width / 2 - ((left + right) / 2) * zoom, y: height / 2 - ((top + bottom) / 2) * zoom };

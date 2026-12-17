@@ -17,15 +17,15 @@ import { arabicNumber, longDate } from "@/lib/format";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "الرئيسية — ProjectFlow" },
-      { property: "og:title", content: "الرئيسية — ProjectFlow" },
-      { property: "og:description", content: "مشاريعك الشخصية ولوحاتك ومهامك في مكان واحد." },
+      { title: "ProjectFlow — تخطيط الخطط والاستراتيجيات" },
+      { property: "og:title", content: "ProjectFlow — تخطيط الخطط والاستراتيجيات" },
+      { property: "og:description", content: "اربط الأحداث والخطوات في خطط هرمية أو تسلسلية واضحة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content:
-          "ProjectFlow: مشاريعك الشخصية ولوحاتك ومهامك في مكان واحد.",
+          "اربط الأحداث والخطوات في خطط هرمية أو تسلسلية واضحة.",
       },
     ],
   }),
