@@ -91,9 +91,11 @@ function BoardPage() {
           )}
         </div>
       </header>
-      {board && (
-        <BoardCanvas boardId={boardId} projectId={projectId} initialFocusNodeId={node} readOnly={!(access.data?.can_edit ?? false)} />
-      )}
+      <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col">
+        {board && (
+          <BoardCanvas boardId={boardId} projectId={projectId} initialFocusNodeId={node} readOnly={!(access.data?.can_edit ?? false)} />
+        )}
+      </main>
 
     </div>
   );

@@ -138,7 +138,7 @@ function SidebarBody({
         {!collapsed && <span className="text-lg font-bold text-foreground">ProjectFlow</span>}
       </Link>
 
-      <nav className="space-y-1">
+      <nav aria-label="التنقل الرئيسي" className="space-y-1">
         {NAV.map((n) => (
           <NavItem key={n.to} {...n} collapsed={collapsed} onNavigate={onNavigate} />
         ))}
@@ -329,7 +329,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+          <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
             {children}
           </main>
         </div>
