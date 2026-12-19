@@ -62,6 +62,7 @@ function ProjectsPage() {
       <div className="relative mb-6 max-w-xs">
         <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
+          aria-label="البحث في المشاريع"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="ابحث في المشاريع…"
