@@ -5,6 +5,7 @@ import { useState } from "react";
 import {
   CardGridSkeleton,
   EmptyState,
+  ErrorState,
   NoResults,
   PageHeader,
   ProjectCard,
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/projects")({
 });
 
 function ProjectsPage() {
-  const { data, isLoading } = useProjects();
+  const { data, isLoading, isError, refetch } = useProjects();
   const boards = useBoards();
   const [q, setQ] = useState("");
   const term = q.trim().toLowerCase();
@@ -72,6 +73,11 @@ function ProjectsPage() {
 
       {isLoading ? (
         <CardGridSkeleton />
+      ) : isError ? (
+        <ErrorState
+          message="تعذّر تحميل المشاريع. حاول مرة أخرى."
+          onRetry={() => void refetch()}
+        />
       ) : !data?.length ? (
         <EmptyState
           icon={FolderKanban}
