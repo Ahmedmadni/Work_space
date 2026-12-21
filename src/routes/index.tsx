@@ -11,6 +11,8 @@ import {
 } from "@/components/app/shared";
 import { CreateProjectDialog } from "@/components/app/dialogs";
 import { DashboardMeetingGovernance } from "@/components/portfolio/DashboardMeetingGovernance";
+import { NotificationCenterButton } from "@/components/notifications/NotificationCenterButton";
+import { isSupabaseBackend } from "@/lib/backend-config";
 import { useProjects } from "@/hooks/use-projects";
 import { useBoards } from "@/hooks/use-boards";
 import { arabicNumber, longDate } from "@/lib/format";
@@ -70,6 +72,7 @@ function Dashboard() {
           <Button variant="outline" asChild>
             <Link to="/templates">تصفّح القوالب</Link>
           </Button>
+          {isSupabaseBackend() && <NotificationCenterButton />}
         </div>
 
         <div className="mt-8 grid max-w-lg grid-cols-3 gap-3">

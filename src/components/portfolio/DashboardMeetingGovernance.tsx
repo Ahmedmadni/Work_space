@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ExecutiveStrategyBoardPack } from "@/components/portfolio/ExecutiveStrategyBoardPack";
 import { ExecutiveMeetingGovernanceCenter } from "@/components/portfolio/ExecutiveMeetingGovernanceCenter";
@@ -12,12 +13,24 @@ import { usePortfolioCollaborators } from "@/hooks/use-collaboration";
 import { useStrategyRecoveryPlans } from "@/hooks/use-strategy-recovery";
 import { useStrategyCalendar } from "@/hooks/use-strategy-calendar";
 import { useExecutiveStrategyMeetings } from "@/hooks/use-executive-meetings";
+import { EXECUTIVE_ACTION_SECTION } from "@/types/notifications";
 
 export function DashboardMeetingGovernance() {
   const [hasOpened, setHasOpened] = useState(false);
+  const disclosure = useRef<HTMLDetailsElement>(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.hash === EXECUTIVE_ACTION_SECTION && disclosure.current) {
+      disclosure.current.open = true;
+      setHasOpened(true);
+    }
+  }, [location]);
 
   return (
     <details
+      id={EXECUTIVE_ACTION_SECTION}
+      ref={disclosure}
       className="rounded-lg border border-border p-4"
       onToggle={(event) => {
         if (event.currentTarget.open) setHasOpened(true);
