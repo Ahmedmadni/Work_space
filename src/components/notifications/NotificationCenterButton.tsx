@@ -32,9 +32,10 @@ import {
   useUnreadNotificationCount,
 } from "@/hooks/use-notifications";
 import { relativeTime } from "@/lib/format";
-import type {
-  NotificationFilter,
-  UserNotification,
+import {
+  EXECUTIVE_ACTION_SECTION,
+  type NotificationFilter,
+  type UserNotification,
 } from "@/types/notifications";
 
 const FILTERS: Array<{ value: NotificationFilter; label: string }> = [
@@ -120,17 +121,6 @@ function notificationTitle(notification: UserNotification) {
         ? `تأخرت معالجة الخطر «${riskTitle}»`
         : `تنبيه مخاطر: «${riskTitle}»`;
   }
-  if (notification.kind === "executive_action") {
-    const meeting =
-      typeof notification.metadata.meeting_title === "string"
-        ? notification.metadata.meeting_title
-        : "اجتماع تنفيذي";
-    const dueDate =
-      typeof notification.metadata.due_date === "string"
-        ? notification.metadata.due_date
-        : "";
-    return dueDate ? `${meeting} · ${dueDate}` : meeting;
-  }
   if (notification.kind === "strategy_schedule") {
     const event =
       typeof notification.metadata.event === "string"
@@ -172,6 +162,17 @@ function notificationTitle(notification: UserNotification) {
 }
 
 function notificationContext(notification: UserNotification) {
+  if (notification.kind === "executive_action") {
+    const meeting =
+      typeof notification.metadata.meeting_title === "string"
+        ? notification.metadata.meeting_title
+        : "اجتماع تنفيذي";
+    const dueDate =
+      typeof notification.metadata.due_date === "string"
+        ? notification.metadata.due_date
+        : "";
+    return dueDate ? `${meeting} · ${dueDate}` : meeting;
+  }
   if (notification.kind === "strategy_schedule") {
     const objective =
       typeof notification.metadata.objective_title === "string"
@@ -236,10 +237,12 @@ export function NotificationCenterButton() {
 
     setOpen(false);
 
-    if (
-      notification.kind === "strategy_schedule" ||
-      notification.kind === "executive_action"
-    ) {
+    if (notification.kind === "executive_action") {
+      void navigate({ to: "/", hash: EXECUTIVE_ACTION_SECTION });
+      return;
+    }
+
+    if (notification.kind === "strategy_schedule") {
       void navigate({ to: "/" });
       return;
     }

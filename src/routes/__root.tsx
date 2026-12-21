@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { Component, useEffect, type ErrorInfo, type ReactNode } from "react";
 
@@ -19,7 +20,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div id="main-content" className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">الصفحة غير موجودة</h2>
@@ -39,7 +40,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -47,7 +48,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div id="main-content" className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           تعذّر تحميل الصفحة
@@ -87,7 +88,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
   override render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div role="alert" className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div id="main-content" role="alert" className="flex min-h-screen items-center justify-center bg-background px-4">
         <div className="max-w-md text-center">
           <h1 className="text-xl font-semibold text-foreground">حدث خطأ غير متوقع.</h1>
           <p className="mt-2 text-sm text-muted-foreground">بياناتك المحفوظة لم تتأثر. أعد تحميل التطبيق أو عد للرئيسية.</p>
@@ -109,7 +110,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ProjectFlow — تخطيط المشاريع" },
+      { title: "ProjectFlow — تخطيط الخطط والاستراتيجيات" },
+      { name: "description", content: "اربط الأحداث والخطوات في خطط هرمية أو تسلسلية واضحة." },
+      { property: "og:title", content: "ProjectFlow — تخطيط الخطط والاستراتيجيات" },
+      { property: "og:description", content: "اربط الأحداث والخطوات في خطط هرمية أو تسلسلية واضحة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -137,6 +141,12 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        >
+          تخطَّ إلى المحتوى الرئيسي
+        </a>
         {children}
         <Scripts />
       </body>

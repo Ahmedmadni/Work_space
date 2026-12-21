@@ -16,6 +16,7 @@ import {
   Hand,
   Link2,
   ListTree,
+  ListChecks,
   Maximize,
   MessageSquare,
   Milestone,
@@ -28,6 +29,7 @@ import {
   Image as ImageIcon,
   Plus,
   Redo2,
+  Route,
   Search,
   Scissors,
   StickyNote,
@@ -46,8 +48,10 @@ import {
 import { toast } from "sonner";
 
 import { BoardHistoryPanel } from "@/components/canvas/BoardHistoryPanel";
-import { NodeReviewPanel } from "@/components/collaboration/NodeReviewPanel";
-import { NodeExecutionControls } from "@/components/collaboration/NodeExecutionControls";
+import { PersonalTaskList } from "@/components/canvas/PersonalTaskList";
+import { Button } from "@/components/ui/button";
+
+
 import { useBoardCanvas, useSaveBoardCanvas } from "@/hooks/use-canvas";
 import { useBoardNodeReviewSummary } from "@/hooks/use-live-collaboration";
 import { useCanvasRealtime } from "@/hooks/use-canvas-realtime";
@@ -58,6 +62,7 @@ import {
 } from "@/services/canvas-collaboration.service";
 import { getCanvasAsset, saveCanvasImage } from "@/services/canvas-assets.service";
 import { cn } from "@/lib/utils";
+import { arrangeWorkflow, frameWorkflow, type WorkflowLayout } from "@/lib/workflow-layout";
 import type {
   BoardCanvasSnapshot,
   CanvasColor,
@@ -72,7 +77,7 @@ import type {
 import type { CanvasRemoteCursor } from "@/types/realtime-canvas";
 import type { RealtimeStatus } from "@/services/canvas-realtime.service";
 
-type ViewMode = "canvas" | "kanban" | "outline" | "roadmap";
+type ViewMode = "canvas" | "tasks" | "kanban" | "outline" | "roadmap";
 type SaveState = "saved" | "saving" | "error" | "conflict";
 
 type Tool =
@@ -288,11 +293,11 @@ export function BoardCanvas({
 }) {
   const { data: loadedCanvas, isLoading } = useBoardCanvas(boardId);
   const saveCanvas = useSaveBoardCanvas(boardId, projectId);
-  const realtime = useCanvasRealtime(boardId, true);
+  const realtime = useCanvasRealtime(boardId, false);
   const reviewSummary = useBoardNodeReviewSummary(
     projectId ?? "",
     boardId,
-    !!projectId,
+    false,
   );
 
   const [snapshot, setSnapshot] = useState<BoardCanvasSnapshot | null>(null);
@@ -1007,6 +1012,32 @@ export function BoardCanvas({
     });
   }, [snapshot]);
 
+  const applyWorkflowLayout = useCallback(
+    (mode: WorkflowLayout) => {
+      if (readOnly || !snapshot || !canvasRef.current || drag.current || drawing.current) return;
+      const semanticNodes = snapshot.nodes.filter(isSemanticNode);
+      if (semanticNodes.length < 2) return;
+      const positions = new Map(
+        arrangeWorkflow(semanticNodes, snapshot.edges, mode).map((node) => [node.id, node]),
+      );
+      const updatedAt = new Date().toISOString();
+      const nodes = snapshot.nodes.map((node) => {
+        const position = positions.get(node.id);
+        if (!position || (position.x === node.x && position.y === node.y)) return node;
+        return { ...node, x: position.x, y: position.y, updated_at: updatedAt };
+      });
+      const { width, height } = canvasRef.current.getBoundingClientRect();
+      const viewport = frameWorkflow(nodes, snapshot.strokes.flatMap((stroke) => stroke.points), width, height);
+      if (nodes.every((node, index) => node === snapshot.nodes[index])) {
+        // Framing an already arranged map should not create another history entry.
+        setSnapshot({ ...snapshot, viewport });
+        return;
+      }
+      commit({ ...snapshot, nodes, viewport });
+    },
+    [commit, readOnly, snapshot],
+  );
+
   const handleNodeSelect = useCallback(
     (nodeId: string, additive: boolean) => {
       if (!snapshot) return;
@@ -1235,10 +1266,6 @@ export function BoardCanvas({
           عرض فقط
         </div>
       )}
-      <RealtimeCanvasBadge
-        status={realtime.status}
-        remoteCount={realtime.remoteCursors.length}
-      />
       {saveState === "conflict" && conflictSnapshot && (
         <div className="frost-strong absolute bottom-16 start-1/2 z-50 w-[min(520px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-warning/30 p-4 shadow-lift">
           <p className="text-sm font-semibold">يوجد تعارض في تعديلات اللوحة</p>
@@ -1285,7 +1312,7 @@ export function BoardCanvas({
         <History className="h-4 w-4" />
       </button>
       )}
-      <BoardFilterBar
+      {viewMode !== "tasks" && <BoardFilterBar
         query={searchQuery}
         status={statusFilter}
         priority={priorityFilter}
@@ -1308,7 +1335,26 @@ export function BoardCanvas({
           setOwnerFilter("all");
           setTagFilter("all");
         }}
-      />
+      />}
+
+      {viewMode === "canvas" && !readOnly && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-2" role="group" aria-label="ترتيب الخطة">
+          <Button type="button" size="sm" variant="outline" disabled={snapshot.nodes.filter(isSemanticNode).length < 2} onClick={() => applyWorkflowLayout("hierarchy")}>
+            <ListTree aria-hidden="true" /> ترتيب هرمي
+          </Button>
+          <Button type="button" size="sm" variant="outline" disabled={snapshot.nodes.filter(isSemanticNode).length < 2} onClick={() => applyWorkflowLayout("sequence")}>
+            <Route aria-hidden="true" /> ترتيب تسلسلي
+          </Button>
+          <div className="ms-auto flex gap-1 md:hidden" role="group" aria-label="تاريخ التعديلات">
+            <Button type="button" size="icon" variant="ghost" aria-label="تراجع" title="تراجع" disabled={!past.current.length} onClick={undo}>
+              <Undo2 aria-hidden="true" />
+            </Button>
+            <Button type="button" size="icon" variant="ghost" aria-label="إعادة" title="إعادة" disabled={!future.current.length} onClick={redo}>
+              <Redo2 aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      )}
 
       {viewMode === "canvas" && !readOnly && (
       <CanvasToolbar
@@ -1365,24 +1411,6 @@ export function BoardCanvas({
           setSaveState("saved");
         }}
       />
-
-      {projectId && (
-        <NodeReviewPanel
-          open={!!reviewNode}
-          projectId={projectId}
-          boardId={boardId}
-          node={reviewNode}
-          readOnly={readOnly}
-          focusCommentId={
-            reviewNode?.id === initialFocusNodeId
-              ? initialFocusCommentId
-              : undefined
-          }
-          onOpenChange={(open) => {
-            if (!open) setReviewNodeId(null);
-          }}
-        />
-      )}
 
       <input
         ref={imageInputRef}
@@ -1795,6 +1823,19 @@ export function BoardCanvas({
           onRedo={redo}
         />
       </div>
+      ) : viewMode === "tasks" ? (
+        <PersonalTaskList
+          nodes={snapshot.nodes}
+          readOnly={readOnly}
+          saveState={saveState}
+          onChange={(nodeId, patch) => updateNode(nodeId, patch)}
+          onAdd={(title) => {
+            if (readOnly) return;
+            const bottom = Math.max(0, ...snapshot.nodes.map((node) => node.y + node.height));
+            const node = { ...createCanvasNode(boardId, { x: 80, y: bottom + 40 }, "task"), title };
+            commit({ ...snapshot, nodes: [...snapshot.nodes, node] });
+          }}
+        />
       ) : viewMode === "kanban" ? (
         <KanbanView
           snapshot={filteredSnapshot ?? snapshot}
@@ -2117,9 +2158,8 @@ function ViewSwitcher({
     icon: typeof MousePointer2;
   }> = [
     { value: "canvas", label: "اللوحة", icon: MousePointer2 },
-    { value: "kanban", label: "كانبان", icon: Columns3 },
-    { value: "outline", label: "المخطط", icon: ListTree },
-    { value: "roadmap", label: "الخط الزمني", icon: CalendarRange },
+    { value: "tasks", label: "مهامي", icon: ListChecks },
+    
   ];
 
   return (
@@ -2129,9 +2169,12 @@ function ViewSwitcher({
       aria-label="طريقة عرض اللوحة"
     >
       {options.map(({ value: mode, label, icon: Icon }) => (
-        <button
+        <Button
           key={mode}
+          variant="ghost"
           type="button"
+          title={label}
+          aria-label={label}
           role="tab"
           aria-selected={value === mode}
           onClick={() => onChange(mode)}
@@ -2143,8 +2186,8 @@ function ViewSwitcher({
           )}
         >
           <Icon className="h-4 w-4" />
-          <span className="hidden sm:inline">{label}</span>
-        </button>
+          <span>{label}</span>
+        </Button>
       ))}
     </div>
   );
@@ -3309,19 +3352,7 @@ function NodeInspector({
     <div>
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">خصائص العنصر</h3>
-        <button
-          type="button"
-          onClick={onOpenReview}
-          className="relative inline-flex items-center gap-1.5 rounded-lg border border-border px-2 py-1.5 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <MessageSquare className="h-3.5 w-3.5" />
-          مراجعة
-          {reviewOpenCount > 0 && (
-            <span className="rounded-full bg-brand/10 px-1.5 text-[9px] font-semibold text-brand">
-              {reviewOpenCount}
-            </span>
-          )}
-        </button>
+
       </div>
       <div className="mt-5 space-y-4">
         <label className="block text-sm">
@@ -3467,29 +3498,6 @@ function NodeInspector({
               />
             </label>
 
-            {projectId ? (
-              <NodeExecutionControls
-                projectId={projectId}
-                boardId={boardId}
-                node={node}
-                onAssignmentChange={(assignment) =>
-                  onNodeAssignmentChange(node.id, assignment)
-                }
-              />
-            ) : (
-              <label className="block">
-                <span className="mb-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-                  <UserRound className="h-3.5 w-3.5" /> المالك
-                </span>
-                <input
-                  value={owner}
-                  placeholder="مثال: أحمد"
-                  onChange={(event) => setOwner(event.target.value)}
-                  onBlur={() => onChange({ owner: owner.trim() || null })}
-                  className="w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs"
-                />
-              </label>
-            )}
 
             <div>
               <span className="mb-2 flex items-center gap-1 text-xs text-muted-foreground">
@@ -4034,16 +4042,6 @@ function CanvasContextMenu({
       className="frost-strong fixed z-50 min-w-52 rounded-2xl p-1.5 shadow-lift"
       style={{ left: Math.min(state.x, window.innerWidth - 230), top: Math.min(state.y, window.innerHeight - 310) }}
     >
-      {state.nodeId && (
-        <>
-          <ContextItem
-            icon={MessageSquare}
-            label="مراجعات وتعليقات العنصر"
-            onClick={onReview}
-          />
-          <div className="my-1 h-px bg-border" />
-        </>
-      )}
       {!state.nodeId && (
         <>
           <ContextItem icon={Circle} label="إضافة فكرة" onClick={() => onAdd("idea")} />

@@ -5,6 +5,7 @@ import { useState } from "react";
 import {
   CardGridSkeleton,
   EmptyState,
+  ErrorState,
   NoResults,
   PageHeader,
   ProjectCard,
@@ -18,6 +19,10 @@ export const Route = createFileRoute("/projects")({
   head: () => ({
     meta: [
       { title: "المشاريع — ProjectFlow" },
+      { property: "og:title", content: "المشاريع — ProjectFlow" },
+      { property: "og:description", content: "كل مشاريعك ولوحات العمل التابعة لها." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "كل مشاريعك ولوحات العمل التابعة لها." },
     ],
   }),
@@ -25,7 +30,7 @@ export const Route = createFileRoute("/projects")({
 });
 
 function ProjectsPage() {
-  const { data, isLoading } = useProjects();
+  const { data, isLoading, isError, refetch } = useProjects();
   const boards = useBoards();
   const [q, setQ] = useState("");
   const term = q.trim().toLowerCase();
@@ -58,6 +63,7 @@ function ProjectsPage() {
       <div className="relative mb-6 max-w-xs">
         <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
+          aria-label="البحث في المشاريع"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="ابحث في المشاريع…"
@@ -67,6 +73,11 @@ function ProjectsPage() {
 
       {isLoading ? (
         <CardGridSkeleton />
+      ) : isError ? (
+        <ErrorState
+          message="تعذّر تحميل المشاريع. حاول مرة أخرى."
+          onRetry={() => void refetch()}
+        />
       ) : !data?.length ? (
         <EmptyState
           icon={FolderKanban}

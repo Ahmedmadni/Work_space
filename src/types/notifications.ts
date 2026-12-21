@@ -1,3 +1,5 @@
+export const EXECUTIVE_ACTION_SECTION = "executive-action-accountability";
+
 export type NotificationKind =
   | "mention"
   | "reply"

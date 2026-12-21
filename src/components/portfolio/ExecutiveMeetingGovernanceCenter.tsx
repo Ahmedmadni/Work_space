@@ -694,11 +694,11 @@ export function ExecutiveMeetingGovernanceCenter({
           <div className="mt-3 overflow-hidden rounded-xl border border-border">
             <div className="hidden grid-cols-[minmax(180px,1.2fr)_90px_90px_90px_90px_90px] gap-2 bg-muted/30 px-3 py-2 text-[8px] text-muted-foreground md:grid">
               <span>المسؤول</span>
-              <span>Total</span>
-              <span>Open</span>
-              <span>Overdue</span>
-              <span>Due Soon</span>
-              <span>Done</span>
+              <span>الإجمالي</span>
+              <span>مفتوح</span>
+              <span>متأخر</span>
+              <span>قرب الاستحقاق</span>
+              <span>مكتمل</span>
             </div>
             {accountabilityByOwner.slice(0, 20).map((row) => (
               <div
@@ -706,11 +706,11 @@ export function ExecutiveMeetingGovernanceCenter({
                 className="border-t border-border p-3 first:border-t-0 md:grid md:grid-cols-[minmax(180px,1.2fr)_90px_90px_90px_90px_90px] md:items-center md:gap-2"
               >
                 <p className="text-xs font-semibold">{row.name}</p>
-                <p className="mt-1 text-[10px] md:mt-0">{row.total}</p>
-                <p className="mt-1 text-[10px] text-warning md:mt-0">{row.open}</p>
-                <p className="mt-1 text-[10px] text-danger md:mt-0">{row.overdue}</p>
-                <p className="mt-1 text-[10px] text-warning md:mt-0">{row.dueSoon}</p>
-                <p className="mt-1 text-[10px] text-success md:mt-0">{row.done}</p>
+                <p className="mt-1 text-[10px] md:mt-0"><span className="md:sr-only">الإجمالي: </span>{row.total}</p>
+                <p className="mt-1 text-[10px] text-warning md:mt-0"><span className="md:sr-only">مفتوح: </span>{row.open}</p>
+                <p className="mt-1 text-[10px] text-danger md:mt-0"><span className="md:sr-only">متأخر: </span>{row.overdue}</p>
+                <p className="mt-1 text-[10px] text-warning md:mt-0"><span className="md:sr-only">قرب الاستحقاق: </span>{row.dueSoon}</p>
+                <p className="mt-1 text-[10px] text-success md:mt-0"><span className="md:sr-only">مكتمل: </span>{row.done}</p>
               </div>
             ))}
           </div>

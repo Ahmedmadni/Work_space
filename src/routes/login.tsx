@@ -16,6 +16,10 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "تسجيل الدخول — ProjectFlow" },
+      { property: "og:title", content: "تسجيل الدخول — ProjectFlow" },
+      { property: "og:description", content: "تسجيل الدخول إلى حسابك في ProjectFlow." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "تسجيل الدخول إلى ProjectFlow." },
     ],
   }),
@@ -100,7 +104,7 @@ function LoginPage() {
   };
 
   return (
-    <div className="canvas-grid flex min-h-screen items-center justify-center bg-background px-4 py-10">
+    <main id="main-content" tabIndex={-1} className="canvas-grid flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-lift sm:p-8">
         <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-brand text-xl font-bold text-primary-foreground">
           ب
@@ -227,6 +231,6 @@ function LoginPage() {
           </button>
         </form>
       </div>
-    </div>
+    </main>
   );
 }
