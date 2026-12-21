@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { BoardCard, CardGridSkeleton, EmptyState, PageHeader } from "@/components/app/shared";
+import { Button } from "@/components/ui/button";
 import { useBoards } from "@/hooks/use-boards";
 
 export const Route = createFileRoute("/favorites")({
@@ -9,6 +10,8 @@ export const Route = createFileRoute("/favorites")({
       { title: "المفضلة — ProjectFlow" },
       { name: "description", content: "اللوحات التي ميّزتها بنجمة." },
       { property: "og:title", content: "المفضلة — ProjectFlow" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:description", content: "اللوحات التي ميّزتها بنجمة." },
     ],
   }),
@@ -21,7 +24,11 @@ function Favorites() {
     <>
       <PageHeader title="المفضلة" description="وصول سريع إلى اللوحات المهمة." />
       {isLoading ? <CardGridSkeleton /> : !data?.length ? (
-        <EmptyState title="لا مفضلات بعد" description="اضغط على النجمة في أي لوحة لإضافتها هنا." />
+        <EmptyState
+          title="لا مفضلات بعد"
+          description="اضغط على النجمة في أي لوحة لإضافتها هنا."
+          action={<Button asChild><Link to="/projects">استعراض المشاريع</Link></Button>}
+        />
       ) : <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{data.map((b) => <BoardCard key={b.id} board={b} />)}</div>}
     </>
   );
