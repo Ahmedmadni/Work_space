@@ -93,6 +93,7 @@ function NavItem({
   const link = (
     <Link
       to={to}
+      aria-label={label}
       onClick={onNavigate}
       activeOptions={{ exact: to === "/" }}
       className={cn(
