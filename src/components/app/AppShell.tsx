@@ -293,7 +293,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="frost hairline-b sticky top-0 z-20 flex h-16 items-center gap-3 px-4 sm:px-6">
             <Button variant="ghost" size="icon"
-              className="grid h-9 w-9 place-items-center rounded-lg hover:bg-muted md:hidden"
+              className="grid h-11 w-11 place-items-center rounded-lg hover:bg-muted md:hidden"
               aria-label="فتح القائمة"
               onClick={() => setMobile(true)}
             >
