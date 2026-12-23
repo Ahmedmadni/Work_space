@@ -84,7 +84,7 @@ function BoardPage() {
           {board && (
             <nav aria-label="مسار التنقل" className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
               <Link to="/">الرئيسية</Link>
-              <span>/</span>
+              <span aria-hidden="true">/</span>
               <Link to="/project/$projectId" params={{ projectId }} className="truncate">{project.data?.name ?? board.project_name}</Link>
               <span className="hidden sm:inline">· {BOARD_TYPE_LABELS[board.board_type]}</span>
             </nav>
