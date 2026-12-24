@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, PageHeader } from "@/components/app/shared";
 import { ConfirmDialog } from "@/components/app/dialogs";
 import {
@@ -126,7 +127,13 @@ function ArchivePage() {
         title="الأرشيف"
         description="المشاريع واللوحات المؤرشفة لا تظهر في القوائم ويمكن استعادتها."
       />
-      {rows.length ? (
+      {projects.isLoading || boards.isLoading ? (
+        <div className="space-y-2" role="status" aria-busy="true" aria-label="جارٍ تحميل الأرشيف">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full rounded-xl" />
+          ))}
+        </div>
+      ) : rows.length ? (
         <div className="space-y-2">{rows}</div>
       ) : (
         <EmptyState title="الأرشيف فارغ" description="كل المشاريع واللوحات نشطة حاليًا." />
