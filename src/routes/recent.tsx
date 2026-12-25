@@ -30,7 +30,7 @@ function Recent() {
       <PageHeader title="آخر اللوحات" description="مرتبة حسب آخر فتح أو تعديل." />
       <div className="relative mb-6 max-w-xs">
         <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث في اللوحات…" className="h-10 w-full rounded-xl border border-border bg-card ps-9 pe-3 text-sm outline-none focus:border-brand" />
+        <input aria-label="البحث في اللوحات" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث في اللوحات…" className="h-10 w-full rounded-xl border border-border bg-card ps-9 pe-3 text-sm outline-none focus:border-brand focus-visible:ring-2 focus-visible:ring-ring" />
       </div>
       {isLoading ? <CardGridSkeleton tall /> : !data?.length ? <EmptyState icon={Clock} title="لا لوحات حديثة" description="ستظهر هنا اللوحات التي تعمل عليها." action={<Button asChild><Link to="/projects">استعراض المشاريع</Link></Button>} /> : !rows.length ? <NoResults query={q} /> : <BoardGrid boards={rows} />}
     </>
