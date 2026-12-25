@@ -31,3 +31,32 @@ jobs:
       - name: Functional lint
         run: |
           bunx eslint . --rule 'prettier/prettier: 0'
+
+  executive-meeting-action-sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: projectflow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: test-only
+      PGDATABASE: projectflow_test
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run actual Phase 37 migration and action authorization regression
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/executive-meeting-action-setup.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202610060025_executive_meeting_governance.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/executive-meeting-action-regression.sql
