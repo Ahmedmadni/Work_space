@@ -633,8 +633,8 @@ begin
           from public.project_schedule_baseline_items bi
           where bi.baseline_id = v_baseline_id
         ), '[]'::jsonb)
-      end
-    )
+      )
+    end
   );
 end;
 $projectflow$;
