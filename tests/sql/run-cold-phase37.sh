@@ -8,8 +8,10 @@ if [[ "${PGHOST:-}" != "127.0.0.1" || "${PGDATABASE:-}" != "projectflow_cold_pha
   exit 2
 fi
 psql_cmd=(psql -X -v ON_ERROR_STOP=1)
-identity="$("${psql_cmd[@]}" -Atc "select current_database() || '|' || host(inet_server_addr()) || '|' || (current_setting('server_version_num')::int / 10000)")"
-[[ "$identity" == "projectflow_cold_phase37_test|127.0.0.1|16" ]]
+# With a port-mapped Docker service the server-side address is a container IP;
+# PGHOST above still requires a loopback client connection to the test service.
+identity="$("${psql_cmd[@]}" -Atc "select current_database() || '|' || (current_setting('server_version_num')::int / 10000)")"
+[[ "$identity" == "projectflow_cold_phase37_test|16" ]] || { echo "Unexpected database/version: $identity" >&2; exit 2; }
 empty="$("${psql_cmd[@]}" -Atc "select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','auth','storage','realtime')")"
 [[ "$empty" == "0" ]] || { echo "Database is not empty" >&2; exit 2; }
 "${psql_cmd[@]}" -c "select version(),current_database(),inet_server_addr();"
