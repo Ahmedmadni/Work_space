@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, dot/migration-012-table-return-20261226]
+    branches: [main, dot/migration-012-table-return-20261226, dot/migration-014-baseline-syntax-20261226]
   push:
     branches: [main]
 
@@ -83,3 +83,55 @@ jobs:
       - uses: actions/checkout@v5
       - name: Apply actual predecessors through Phase 22 and check baseline JSON
         run: bash tests/sql/run-migration-014.sh
+
+  cold-migration-phase37:
+    # This pinned evidence job is for the #72-based review stack, not a deployment.
+    if: github.event_name == 'pull_request' && github.base_ref == 'dot/migration-014-baseline-syntax-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: projectflow_cold_phase37_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: test-only
+      PGDATABASE: projectflow_cold_phase37_test
+    steps:
+      - name: Checkout exact candidate head
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout pinned #70 migration and original regression
+        uses: actions/checkout@v5
+        with:
+          repository: Ahmedmadni/Work_space
+          ref: ff8fc67947ed3ebbccfc17717b957cab2e604e2a
+          path: phase37-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            supabase/migrations/202610060025_executive_meeting_governance.sql
+            tests/sql/executive-meeting-action-regression.sql
+      - name: Verify checked-out commits
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git -C phase37-source rev-parse HEAD)" = "ff8fc67947ed3ebbccfc17717b957cab2e604e2a"
+          echo "Candidate head: $(git rev-parse HEAD)"
+          echo "Pinned Phase 37 head: $(git -C phase37-source rev-parse HEAD)"
+      - name: Cold install all 25 migrations and run original Phase 37 regression
+        run: bash tests/sql/run-cold-phase37.sh
+
