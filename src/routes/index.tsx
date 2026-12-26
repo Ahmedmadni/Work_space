@@ -21,12 +21,16 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "ProjectFlow — تخطيط الخطط والاستراتيجيات" },
       { property: "og:description", content: "اربط الأحداث والخطوات في خطط هرمية أو تسلسلية واضحة." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://pixel-perfect-showcase-7806.lovable.app/" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content:
           "اربط الأحداث والخطوات في خطط هرمية أو تسلسلية واضحة.",
       },
+    ],
+    links: [
+      { rel: "canonical", href: "https://pixel-perfect-showcase-7806.lovable.app/" },
     ],
   }),
   component: Dashboard,
