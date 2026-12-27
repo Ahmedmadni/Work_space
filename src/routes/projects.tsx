@@ -22,8 +22,12 @@ export const Route = createFileRoute("/projects")({
       { property: "og:title", content: "المشاريع — ProjectFlow" },
       { property: "og:description", content: "كل مشاريعك ولوحات العمل التابعة لها." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://pixel-perfect-showcase-7806.lovable.app/projects" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "كل مشاريعك ولوحات العمل التابعة لها." },
+    ],
+    links: [
+      { rel: "canonical", href: "https://pixel-perfect-showcase-7806.lovable.app/projects" },
     ],
   }),
   component: ProjectsPage,
