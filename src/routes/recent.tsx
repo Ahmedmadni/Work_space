@@ -13,8 +13,12 @@ export const Route = createFileRoute("/recent")({
       { name: "description", content: "اللوحات التي عُدّلت مؤخرًا." },
       { property: "og:title", content: "آخر اللوحات — ProjectFlow" },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://pixel-perfect-showcase-7806.lovable.app/recent" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:description", content: "اللوحات التي عُدّلت مؤخرًا." },
+    ],
+    links: [
+      { rel: "canonical", href: "https://pixel-perfect-showcase-7806.lovable.app/recent" },
     ],
   }),
   component: Recent,
