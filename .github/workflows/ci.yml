@@ -31,3 +31,29 @@ jobs:
       - name: Functional lint
         run: |
           bunx eslint . --rule 'prettier/prettier: 0'
+
+  migration-012:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: projectflow_migration_012_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: test-only
+      PGDATABASE: projectflow_migration_012_test
+    steps:
+      - uses: actions/checkout@v5
+      - name: Apply actual predecessors and Phase 19, preserve data and RPC contract
+        run: bash tests/sql/run-migration-012.sh

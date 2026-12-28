@@ -1259,6 +1259,18 @@ grant execute on function public.test_project_automation_rule(
   text, uuid, integer
 ) to authenticated;
 
+-- PostgreSQL cannot CREATE OR REPLACE a function with a changed TABLE result.
+-- Remove only the exact Phase 18 signature; RESTRICT preserves dependencies and
+-- the unchanged definition/grants below restore the Phase 19 contract.
+do $projectflow$
+begin
+  if pg_get_function_result(to_regprocedure('public.list_project_automation_rules(text)'))
+     = 'TABLE(id uuid, kind text, name text, config jsonb, enabled boolean, last_run_at timestamp with time zone, created_at timestamp with time zone, updated_at timestamp with time zone)' then
+    drop function public.list_project_automation_rules(text);
+  end if;
+end;
+$projectflow$;
+
 create or replace function public.list_project_automation_rules(
   p_project_id text
 )
@@ -1390,6 +1402,18 @@ $projectflow$;
 revoke all on function public.get_project_automation_health(text) from public;
 grant execute on function public.get_project_automation_health(text)
   to authenticated;
+
+-- PostgreSQL cannot CREATE OR REPLACE a function with a changed TABLE result.
+-- Remove only the exact Phase 18 signature; RESTRICT preserves dependencies and
+-- the unchanged definition/grants below restore the Phase 19 contract.
+do $projectflow$
+begin
+  if pg_get_function_result(to_regprocedure('public.list_project_automation_runs(text,integer)'))
+     = 'TABLE(id uuid, rule_id uuid, rule_name text, rule_kind text, board_id text, board_name text, node_id text, node_title text, event_key text, status text, trigger_payload jsonb, result jsonb, error text, created_at timestamp with time zone, finished_at timestamp with time zone)' then
+    drop function public.list_project_automation_runs(text,integer);
+  end if;
+end;
+$projectflow$;
 
 create or replace function public.list_project_automation_runs(
   p_project_id text,
