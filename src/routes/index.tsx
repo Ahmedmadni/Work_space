@@ -10,6 +10,7 @@ import {
   ProjectCard,
 } from "@/components/app/shared";
 import { CreateProjectDialog } from "@/components/app/dialogs";
+import { DashboardMeetingGovernance } from "@/components/portfolio/DashboardMeetingGovernance";
 import { useProjects } from "@/hooks/use-projects";
 import { useBoards } from "@/hooks/use-boards";
 import { arabicNumber, longDate } from "@/lib/format";
@@ -132,6 +133,8 @@ function Dashboard() {
           />
         )}
       </section>
+
+      <DashboardMeetingGovernance />
     </div>
   );
 }
