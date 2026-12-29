@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { BoardCard, CardGridSkeleton, EmptyState, PageHeader } from "@/components/app/shared";
+import { BoardCard, CardGridSkeleton, EmptyState, ErrorState, PageHeader } from "@/components/app/shared";
 import { Button } from "@/components/ui/button";
 import { useBoards } from "@/hooks/use-boards";
 
@@ -19,11 +19,13 @@ export const Route = createFileRoute("/favorites")({
 });
 
 function Favorites() {
-  const { data, isLoading } = useBoards({ favoritesOnly: true });
+  const { data, isLoading, isError, refetch } = useBoards({ favoritesOnly: true });
   return (
     <>
       <PageHeader title="المفضلة" description="وصول سريع إلى اللوحات المهمة." />
-      {isLoading ? <CardGridSkeleton /> : !data?.length ? (
+      {isLoading ? <CardGridSkeleton /> : isError ? (
+        <ErrorState message="تعذّر تحميل المفضلة. حاول مرة أخرى." onRetry={() => void refetch()} />
+      ) : !data?.length ? (
         <EmptyState
           title="لا مفضلات بعد"
           description="اضغط على النجمة في أي لوحة لإضافتها هنا."
