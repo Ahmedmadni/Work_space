@@ -105,7 +105,7 @@ export function EmptyState({
     <div className={cn("canvas-grid flex flex-col items-center justify-center rounded-2xl border border-dashed border-border px-6 text-center", compact ? "py-10" : "py-16")}>
       <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-brand/12 text-brand"><Icon className="h-6 w-6" /></div>
       <h3 className="text-lg font-semibold text-foreground">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground [overflow-wrap:anywhere]">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
