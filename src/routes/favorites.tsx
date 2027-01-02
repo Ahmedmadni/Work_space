@@ -11,6 +11,7 @@ export const Route = createFileRoute("/favorites")({
       { name: "description", content: "اللوحات التي ميّزتها بنجمة." },
       { property: "og:title", content: "المفضلة — ProjectFlow" },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://pixel-perfect-showcase-7806.lovable.app/favorites" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:description", content: "اللوحات التي ميّزتها بنجمة." },
     ],
